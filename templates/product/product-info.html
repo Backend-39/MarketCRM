@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Mahsulot|{{ product.name }}{% endblock %}
+{% block header_name %}Mahsulotni haqida.{% endblock %}
+{% block product_active %}active{% endblock %}
+
+{% block content %}
+<div class="col-md-6">
+       <form id="edit-product-form" method="post">
+       {% csrf_token %}
+       <label for="bar_code">Bar code:</label>
+       <input type="text" id="bar_code"
+              class="form-control" readonly value="{{product.bar_code}}">
+       <br>
+       <label for="edit-product-name">Mahsulot nomi:</label>
+       <input type="text" name="name"  placeholder="Mahsulot nomi..." id="edit-product-name"
+              class="form-control" readonly value="{{product.name}}">
+       <br>
+       <label for="edit-product-brend">Brend nomi:</label>
+       <input type="text" name="brand_name" placeholder="Brend nomi..."
+              id="edit-product-brend" class="form-control" readonly value="{{product.brand}}">
+       <br>
+       <label for="edit-product-price">Mahsulot narxi:</label>
+       <input type="number" name="price" placeholder="Mahsulot narxi..."
+              id="edit-product-price" class="form-control" readonly  value="{{product.price}}">
+       <br>
+       <label for="edit-product-amount">Miqdori:</label>
+       <input type="number" name="amount" placeholder="Dona qoldi..."
+              id="edit-product-amount" class="form-control" readonly  value="{{product.amount}}">
+       <br>
+       <label for="pr_unit">Birlik:</label>
+       <input type="text" name="unit" 
+              id="unit" class="form-control" readonly  value="{{product.unit.name}}">
+       <br><br>
+       <a href="{% url 'product-info' product.id %}?open_bar_code=1" class="btn btn-success">
+              Shtrix kodni ko'rish
+       </a>
+       <a href="{% url 'product-info' product.id %}?save_bar_code=1" class="btn btn-success">
+              Shtrix kodni saqlash
+       </a>
+       </form>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mening profilim{% endblock %}
+{% block header_name %}Mening profilim{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="container-fluid">
+        <div class="row">
+
+            <!-- Chap tomon: Profil rasmi va asosiy ma'lumotlar -->
+            <div class="col-md-4">
+                <div class="card card-primary card-outline">
+                    <div class="card-body box-profile">
+
+                        <div class="text-center mb-3">
+                            {% if request.user.photo %}
+                                <img
+                                    src="{{ request.user.photo.url }}"
+                                    alt="Profil rasmi"
+                                    class="profile-user-img img-fluid img-circle"
+                                    style="width: 120px; height: 120px; object-fit: cover;"
+                                >
+                            {% else %}
+                                <img
+                                    src="{% static 'dist/img/user2-160x160.jpg' %}"
+                                    alt="Profil rasmi"
+                                    class="profile-user-img img-fluid img-circle"
+                                    style="width: 120px; height: 120px; object-fit: cover;"
+                                >
+                            {% endif %}
+                        </div>
+
+                        <h3 class="profile-username text-center">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </h3>
+
+                        <p class="text-muted text-center">
+                            @{{ request.user.username }}
+                        </p>
+
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>ID</b>
+                                <span class="float-right">
+                                    {{ request.user.id }}
+                                </span>
+                            </li>
+
+                            <li class="list-group-item">
+                                <b>Hisob holati</b>
+                                <span class="float-right">
+                                    {% if request.user.is_active %}
+                                        <span class="badge badge-success">
+                                            Faol
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-danger">
+                                            Faol emas
+                                        </span>
+                                    {% endif %}
+                                </span>
+                            </li>
+
+                            <li class="list-group-item">
+                                <b>Filial</b>
+                                <span class="float-right">
+                                    {{ request.user.branch.name|default:"Biriktirilmagan" }}
+                                </span>
+                            </li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- O'ng tomon: Batafsil ma'lumotlar -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-user mr-1"></i>
+                            Shaxsiy ma'lumotlar
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="form-group">
+                            <label for="first_name">Ism</label>
+                            <input
+                                type="text"
+                                id="first_name"
+                                class="form-control"
+                                value="{{ request.user.first_name }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="last_name">Familiya</label>
+                            <input
+                                type="text"
+                                id="last_name"
+                                class="form-control"
+                                value="{{ request.user.last_name }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username">Foydalanuvchi nomi</label>
+                            <input
+                                type="text"
+                                id="username"
+                                class="form-control"
+                                value="{{ request.user.username }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Elektron pochta</label>
+                            <input
+                                type="email"
+                                id="email"
+                                class="form-control"
+                                value="{{ request.user.email }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone_number">Telefon raqami</label>
+                            <input
+                                type="text"
+                                id="phone_number"
+                                class="form-control"
+                                value="{{ request.user.phone_number|default:'Kiritilmagan' }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date_joined">Ro'yxatdan o'tgan sana</label>
+                            <input
+                                type="text"
+                                id="date_joined"
+                                class="form-control"
+                                value="{{ request.user.date_joined|date:'H:i, d.m.Y' }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="last_login">Oxirgi kirish</label>
+                            <input
+                                type="text"
+                                id="last_login"
+                                class="form-control"
+                                value="{{ request.user.last_login|date:'H:i, d.m.Y'|default:'Ma’lumot mavjud emas' }}"
+                                readonly
+                            >
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

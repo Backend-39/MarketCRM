@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Qarz so'ndirish{% endblock %}
+{% block header_name %}Qarz so'ndirish{% endblock %}
+{% block debt_repayment_active %}active{% endblock %}
+
+{% block content %}
+<form id="new-product-form" method="post">
+    {% csrf_token %}
+    <div class="modal-body">
+        <label for="client_id">Mijoz ID:</label>
+        <input type="number" name="client_id" id="client_id" class="form-control" required>
+        <br>
+    </div>
+
+    <!-- Modal footer -->
+    <div class="modal-footer">
+        <button type="reset" class="btn btn-success">Reset</button>
+        <button type="submit" class="btn btn-success" style="width: 100px;">
+            <i class="fa-solid fa-arrow-right-long"></i>
+        </button>
+    </div>
+</form>
+    
+{% endblock %}

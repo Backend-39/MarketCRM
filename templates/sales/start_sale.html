@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Sotuv {{sale.id}}{% endblock %}
+
+{% block sale_active %}active{% endblock %}
+
+{% block header_name %}Yangi sotuv{% endblock %}
+
+
+{% block content %}
+    <div class="col-md-12">
+      <h2>Mijozni aniqlash</h2>
+      <form id="before-sale-form" method="post">{% csrf_token %}
+        <div class="modal-body">
+          <label for="client_id">Mijoz ID:</label>
+          <input type="number" name="client_id" id="client_id" class="form-control" min="10000000" placeholder="Mijoz ID raqamini kiriting" autofocus required>
+          <br>
+
+          <div class="form-check">
+            <input type="checkbox" name="default_user" id="default_user" class="form-check-input">
+            <label for="default_user" class="form-check-label">Default Client</label>
+          </div>
+          <br>
+        </div>
+
+        <!-- Form footer -->
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Davom etish</button>
+        </div>
+      </form>
+      <!-- Faol sotuvlar -->
+      <div class="col-md-12">
+          <div class="card card-dark">
+              <div class="card-header">
+                  <h3 class="card-title">Faol sotuvlar</h3>
+              </div>
+
+              <div class="card-body">
+                  <div class="d-flex flex-wrap">
+                      {% for sale in active_sales %}
+                          <a href="{% url 'sale' sale.id %}"
+                            class="btn btn-outline-primary m-1">
+                              <i class="fas fa-shopping-cart mr-1"></i>
+                              Sotuv #{{ sale.id }}
+                              — {{ sale.client.name }}
+                          </a>
+                      {% empty %}
+                          <p class="text-muted mb-0">
+                              Hozircha faol sotuvlar mavjud emas.
+                          </p>
+                      {% endfor %}
+                  </div>
+              </div>
+          </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const checkbox = document.getElementById("default_user");
+        const clientInput = document.getElementById("client_id");
+
+        checkbox.addEventListener("change", function () {
+          clientInput.disabled = checkbox.checked;
+          clientInput.required = !checkbox.checked;
+          if (checkbox.checked) clientInput.value = "";
+        });
+      });
+    </script>
+{% endblock %}

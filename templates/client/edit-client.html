@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Mijoz|{{ client.name }}{% endblock %}
+{% block header_name %}Mijoz ma'lumotlarini tahririlash{% endblock %}
+{% block client_active %}active{% endblock %}
+
+{% block content %}
+<form id="new-product-form" method="post">
+    {% csrf_token %}
+    <div class="modal-body">
+        <label for="new-product-name">FIO:</label>
+        <input type="text" name="client_name" placeholder="Mijoz to'liq ismi..." id="new-product-name" class="form-control" value="{{client.name}}" required>
+        <br>
+        <label for="new-product-name">Do'kon nomi:</label>
+        <input type="text" name="client_shop" placeholder="Kiritilmagan..." id="new-product-brend" class="form-control" value="{{client.shop_name|default:''}}">
+        <br>
+        <label for="new-product-name">Telefon raqami:</label>
+        <input type="text" name="client_phone" placeholder="Telefon raqami..." id="new-product-price" class="form-control" value="{{client.phone_number}}" required>
+        <br>
+        <label for="new-product-name">Manzili:</label>
+        <input type="text" name="client_address" placeholder="Mijoz manzili..." id="new-product-amount" class="form-control" value="{{client.address}}" required>
+        <br>
+        <label for="new-client-debt">Qarzi:</label>
+        <input type="number" name="client_debt" placeholder="Mijoz manzili..." id="new-client-debt" class="form-control" value="{{client.debt|default:'0'}}" required>
+        <br>
+    </div>
+
+    <!-- Modal footer -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success">Saqlash</button>
+        <a href="{% url 'clients' %}" class="btn btn-danger">Bekor qilish</a>
+    </div>
+</form>
+    
+{% endblock %}

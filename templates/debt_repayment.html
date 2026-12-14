@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Qarz so'ndirish{% endblock %}
+
+{% block header_name %}Qarz so'ndirish{% endblock %}
+{% block debt_repayment_active %}active{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- CHAP TOMON: MIJOZ MA'LUMOTLARI -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Mijoz ma'lumotlari</h5>
+                </div>
+
+                <div class="card-body">
+                    <label for="client_user_id">User ID:</label>
+                    <input type="text" id="client_user_id"
+                           class="form-control" readonly
+                           value="{{ client.user_id }}">
+                    <br>
+
+                    <label for="client_name">F.I.O.:</label>
+                    <input type="text" id="client_name"
+                           class="form-control" readonly
+                           value="{{ client.name }}">
+                    <br>
+
+                    <label for="shop_name">Do'kon nomi:</label>
+                    <input type="text" id="shop_name"
+                           class="form-control" readonly
+                           value="{{ client.shop_name }}">
+                    <br>
+
+                    <label for="phone_number">Telefon:</label>
+                    <input type="text" id="phone_number"
+                           class="form-control" readonly
+                           value="{{ client.phone_number }}">
+                    <br>
+
+                    <label for="address">Manzil:</label>
+                    <input type="text" id="address"
+                           class="form-control" readonly
+                           value="{{ client.address }}">
+                    <br>
+
+                    <label for="created_at">Ro'yxatdan o'tgan:</label>
+                    <input type="text" id="created_at"
+                           class="form-control" readonly
+                           value="{{ client.created_at|date:'H:i, d.m.Y' }}">
+                </div>
+            </div>
+        </div>
+
+
+        <!-- O'NG TOMON: QARZ HISOB-KITOBI -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Qarz hisob-kitobi</h5>
+                </div>
+
+                <div class="card-body">
+                    <form method="post" id="debt-repayment-form">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="client_id"
+                               value="{{ client.user_id }}">
+
+                        <label for="debt">Joriy qarz (so'm):</label>
+                        <input type="number" id="debt"
+                               class="form-control" readonly
+                               value="{{ client.debt }}">
+                        <br>
+
+                        <label for="amount">To'lanayotgan summa (so'm):</label>
+                        <input type="number" name="amount" id="amount"
+                               class="form-control"
+                               min="0.01" step="0.01" required>
+                        <br>
+
+                        <label for="remaining_debt">Qoladi (so'm):</label>
+                        <input type="number" id="remaining_debt"
+                               class="form-control" readonly
+                               value="{{ client.debt }}">
+                        <br>
+
+                        <div class="text-right">
+                            <button type="submit"
+                                    class="btn btn-success">
+                                <i class="fas fa-save"></i>
+                                Saqlash
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const debtInput = document.getElementById('debt');
+    const amountInput = document.getElementById('amount');
+    const remainingInput = document.getElementById('remaining_debt');
+
+    function calculateRemaining() {
+        const debt = parseFloat(debtInput.value) || 0;
+        const amount = parseFloat(amountInput.value) || 0;
+
+        // Qarzdan ortiq to'lov kiritilsa, qoladigan qarz 0 bo'ladi.
+        const remaining = Math.max(0, debt - amount);
+
+        remainingInput.value = remaining.toFixed(2);
+    }
+
+    amountInput.addEventListener('input', calculateRemaining);
+});
+</script>
+{% endblock %}

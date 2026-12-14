@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Mahsulot|{{ product.name }}{% endblock %}
+{% block header_name %}Mahsulotni tahrirlash.{% endblock %}
+{% block product_active %}active{% endblock %}
+
+{% block content %}
+<div class="col-md-6">
+       <form id="edit-product-form" method="post">
+       {% csrf_token %}
+       <label for="edit-product-name">Mahsulot nomi:</label>
+       <input type="text" name="name"  placeholder="Mahsulot nomi..." id="edit-product-name"
+              class="form-control" required value="{{product.name}}">
+       <br>
+       <label for="edit-product-brend">Brend nomi:</label>
+       <input type="text" name="brand_name" placeholder="Brend nomi..."
+              id="edit-product-brend" class="form-control" required value="{{product.brand}}">
+       <br>
+       <label for="edit-product-price">Mahsulot narxi:</label>
+       <input type="number" name="price" placeholder="Mahsulot narxi..."
+              id="edit-product-price" class="form-control" required  value="{{product.price}}">
+       <br>
+       <label for="edit-product-amount">Miqdori:</label>
+       <input type="number" name="amount" placeholder="Dona qoldi..."
+              id="edit-product-amount" class="form-control" required  value="{{product.amount}}">
+       <br>
+       <label for="pr_unit">Birlik:</label>
+       <select name="unit_id" id="pr_unit" required style="width: 100%;">
+              {% for unit in units %}
+              <option value="{{unit.id}}" {% if product.unit.id == unit.id %} selected {% endif %} >{{unit.name}}</option>
+              {% endfor %}
+       </select>
+       <br><br>
+
+       <!-- Modal footer -->
+       <button type="submit" class="btn btn-success">Yangilash</button>
+       <a href="{% url 'products' %}">
+              <button type="button" class="btn btn-danger" data-dismiss="modal">Yopish</button>
+       </a>
+
+       </form>
+</div>
+{% endblock %}

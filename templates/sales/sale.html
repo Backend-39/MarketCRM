@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Sotuv {{sale.id}}{% endblock %}
+{% block sale_active %}active{% endblock %}
+
+{% block header_name %}Sotuv jarayoni{% endblock %}
+
+{% block content %}
+    <!-- Mijoz ma'lumotlari -->
+    <div class="col-md-12">
+        <h2>Sotuv id: {{ sale.id }}</h2>
+
+        <div class="card card-dark">
+            <div class="card-header">
+                <h3 class="card-title">Mijoz</h3>
+            </div>
+
+            <div class="card-body">
+                <h5 class="mb-0">
+                    <i class="fa-solid fa-user mr-2"></i>
+                    {{ sale.client.name }}
+
+                    {% if sale.client.shop_name %}
+                        <span class="text-muted">| {{ sale.client.shop_name }}</span>
+                    {% endif %}
+                </h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mahsulotlar ro'yxati -->
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <h3 class="card-title">Sotuv mahsulotlari</h3>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-hover" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px;">№</th>
+                            <th scope="col" style="width: 255px;">Product</th>
+                            <th scope="col">Brend</th>
+                            <th scope="col">Narxi</th>
+                            <th scope="col">Miqdor</th>
+                            <th scope="col">Mavjud</th>
+                            <th scope="col">Summa</th>
+                            <th scope="col">Amallar</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in sale.sale_items.all %}
+                            <tr>
+                                <th scope="row">{{ forloop.counter }}</th>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.product.brand }}</td>
+                                <td>{{ item.product.price|intcomma }} so'm</td>
+                                <td>{{ item.amount }} {{ item.product.unit.name }}</td>
+                                <td
+                                    style="color: {% if item.amount <= item.product.amount %}green{% else %}red{% endif %};"
+                                >
+                                    {{ item.product.amount }} {{ item.product.unit.name }}
+                                </td>
+                                <td>{{ item.total_price|intcomma }} so'm</td>
+                                <td>
+                                    <a href="{% url 'remove-sale-item' sale.id %}?item_id={{item.id}}"
+                                       class="btn btn-sm btn-danger"
+                                       title="Mahsulotni olib tashlash">
+                                        <i class="fas fa-trash"></i>
+                                        Olib tashlash
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-muted">
+                                    Sotuvga hali mahsulot qo'shilmagan.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" style="text-align: right;">
+                                Umumiy summa:
+                            </th>
+                            <th id="total-price"
+                                data-total="{{ sale.get_total_price }}"
+                                style="text-align: center;">
+                                {{ sale.get_total_price|intcomma }} so'm
+                            </th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- To'lov formasi -->
+    <div class="col-md-12">
+        <h2>To'lov</h2>
+
+        <form action="#" id="finish-sale-form" method="post">
+            {% csrf_token %}
+
+            <div class="modal-body">
+                <label for="tolandi">To'landi:</label>
+                <input
+                    type="number"
+                    name="paid_price"
+                    id="tolandi"
+                    class="form-control"
+                    min="0"
+                    step="any"
+                    placeholder="To'langan summa"
+                    required
+                >
+                <br>
+
+                <label for="nasiya">Qoldi (nasiya):</label>
+                <input
+                    type="text"
+                    id="nasiya"
+                    class="form-control"
+                    value="{{ sale.get_total_price }} so'm"
+                    readonly
+                >
+                <br>
+
+                <label for="izoh">Izoh:</label>
+                <textarea
+                    name="description"
+                    id="izoh"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Sotuv uchun izoh (ixtiyoriy)"
+                ></textarea>
+                <br>
+            </div>
+
+            <!-- Form footer -->
+            <div class="modal-footer">
+                <a href="#cancelSaleModal"
+                   class="btn btn-danger"
+                   data-toggle="modal"
+                   data-target="#cancelSaleModal">
+                    <i class="fas fa-times"></i>
+                    Bekor qilish
+                </a>
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="finish"
+                    class="btn btn-success"
+                >
+                    <i class="fas fa-check"></i>
+                    Sotuvni yakunlash
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sotuvni bekor qilish modal oynasi -->
+    <div class="modal fade"
+         id="cancelSaleModal"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="cancelSaleModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title" id="cancelSaleModalLabel">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        Sotuvni bekor qilish
+                    </h5>
+
+                    <button type="button"
+                            class="close text-white"
+                            data-dismiss="modal"
+                            aria-label="Yopish">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        Haqiqatan ham <strong>{{ sale.id }}</strong>-raqamli
+                        sotuvni bekor qilmoqchimisiz?
+                    </p>
+
+                    <p class="text-danger mb-0">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        Sotuvni bekor qilish bilan bog'liq amallarni
+                        davom ettirishdan oldin ishonch hosil qiling.
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-dismiss="modal">
+                        <i class="fas fa-arrow-left mr-1"></i>
+                        Orqaga
+                    </button>
+
+                    <a href="{% url 'cancel-sale' sale.id %}" class="btn btn-danger">
+                        <i class="fas fa-check mr-1"></i>
+                        OK, bekor qilish
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const totalElement = document.getElementById("total-price");
+            const paid = document.getElementById("tolandi");
+            const debt = document.getElementById("nasiya");
+
+            const total = parseFloat(totalElement.dataset.total) || 0;
+
+            const fmt = (n) =>
+                n.toLocaleString("ru-RU", {
+                    maximumFractionDigits: 2
+                }) + " so'm";
+
+            paid.addEventListener("input", function () {
+                const p = parseFloat(paid.value) || 0;
+                debt.value = fmt(Math.max(total - p, 0));
+            });
+        });
+    </script>
+{% endblock %}

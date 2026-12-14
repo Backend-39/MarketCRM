@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block header_name %}Haqiqatdan ham quyidagi mahsulotni <i>qabul qilish tarixini</i> o'chirmoqchimisiz?{% endblock %}
+{% block product_active %}active{% endblock %}
+
+{% block content %}
+<div class="col-md-12">
+    <form action="#" id="edit-product-form">
+        <label for="edit-product-name">Mahsulot nomi:</label>
+        <input type="text" name="name"  placeholder="Mahsulot nomi..." id="edit-product-name"
+            class="form-control" required readonly value="{{product.product.name}} ({{product.product.brand|default:''}})">
+        <br>
+        <label for="edit-product-amoun">Miqdori:</label>
+        <input type="text" name="brand_amount"
+            id="edit-product-amount" class="form-control" required readonly value="{{product.amount|floatformat:2}} {{product.product.unit.name|default:''}}">
+        <br>
+        <label for="edit-product-buy_price">Kelgan narxi:</label>
+        <input type="number" name="buy_price" placeholder="Mahsulot narxi..."
+            id="edit-product-buy_price" class="form-control" required readonly value="{{product.buy_price|floatformat:2}}">
+        <br>
+        <label for="edit-product-description">Izoh:</label>
+        <br>
+        <textarea name="description" id="edit-product-description" readonly class="form-control">{{product.description|default:'Izoh kiritilmagan....'}}</textarea>
+        <br>
+
+        <label for="edit-product-user">Qabul qilgan:</label>
+        <input type="text" name="user" id="edit-product-user" class="form-control" required readonly value="{{product.user.get_full_name|default:product.user.username}}">
+        <br>
+
+        <a href="{% url 'import-product-history' %}">
+            <button type="button" class="btn btn-secondary">Ortga qaytish</button>
+        </a>
+        <a href="{% url 'delete-import-product-history' product.id %}">
+            <button type="button" class="btn btn-danger">O'chirish</button>
+        </a>
+
+    </form>
+    <i>Tarixni o'chirsangiz mahsulotlar hisobi o'zgarmaydi, o'zgarishi uchun mahsulotlar qabul qilish oynasida mahsulot qatoridagi o'chirish tugmasini emas, bekor qilish tugmasini bosishingiz kerak!</i>
+</div>
+{% endblock %}

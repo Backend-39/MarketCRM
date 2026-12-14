@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bar code skaner</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f4f5; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    #reader { width: 100%; max-width: 480px; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+    #entry { max-width: 480px; margin: 16px auto; padding: 16px; border-radius: 12px;
+             background: #fff; border: 3px solid #16a34a; }
+    #entry.notfound { border-color: #dc2626; }
+    #entry[hidden], #form[hidden], #info[hidden] { display: none; }
+    #code { font-size: 20px; font-weight: 600; text-align: center; margin-bottom: 12px;
+            word-break: break-all; color: #166534; }
+    #entry.notfound #code { color: #991b1b; }
+    #pname { font-size: 18px; font-weight: 600; text-align: center; }
+    #stock { text-align: center; color: #52525b; margin: 4px 0 12px; }
+    #amount { width: 100%; box-sizing: border-box; padding: 12px; font-size: 18px;
+              border: 1px solid #d4d4d8; border-radius: 8px; }
+    #sendBtn { width: 100%; margin-top: 12px; padding: 14px; font-size: 18px; border: 0;
+               border-radius: 10px; background: #16a34a; color: #fff; }
+    #skipBtn { width: 100%; margin-top: 10px; padding: 14px; font-size: 18px; border: 0;
+               border-radius: 10px; background: #e4e4e7; color: #3f3f46; }
+    #sendBtn:disabled, #skipBtn:disabled { opacity: 0.6; }
+    #error { margin-top: 10px; color: #991b1b; text-align: center; }
+  </style>
+</head>
+<body>
+  {% csrf_token %}
+  <h1>Bar codeni skanerlang (sale: {{ sale_id }})</h1>
+  <div id="reader"></div>
+
+  <div id="entry" hidden>
+    <div id="code"></div>
+
+    <div id="info" hidden>
+      <div id="pname"></div>
+      <div id="stock"></div>
+    </div>
+
+    <div id="form" hidden>
+      <input type="number" id="amount" placeholder="Miqdor (amount)"
+             inputmode="decimal" step="any" min="0">
+      <button id="sendBtn">Yuborish</button>
+    </div>
+
+    <button id="skipBtn">O'tkazib yuborish</button>
+    <div id="error"></div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+    const entry = document.getElementById("entry");
+    const codeBox = document.getElementById("code");
+    const info = document.getElementById("info");
+    const pname = document.getElementById("pname");
+    const stock = document.getElementById("stock");
+    const form = document.getElementById("form");
+    const amountInput = document.getElementById("amount");
+    const sendBtn = document.getElementById("sendBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const errorBox = document.getElementById("error");
+
+    let currentCode = null;   // null bo'lsa skaner yangi kodni qabul qiladi
+
+    // Ovoz: brauzer talabiga ko'ra sahifaga birinchi tegishdan keyin yoqiladi
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function unlockAudio() {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+    ["touchstart", "click", "keydown"].forEach(ev =>
+      document.addEventListener(ev, unlockAudio, { once: true })
+    );
+
+    function beep() {
+      if (audioCtx.state !== "running") return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 1800;
+      gain.gain.value = 0.3;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    function post(payload) {
+      return fetch(window.location.href, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify(payload),
+      }).then(res => res.json());
+    }
+
+    function closeEntry() {
+      entry.hidden = true;
+      entry.classList.remove("notfound");
+      info.hidden = true;
+      form.hidden = true;
+      currentCode = null;
+      errorBox.textContent = "";
+    }
+
+    async function onScanSuccess(code) {
+      // Yuborish yoki o'tkazib yuborish bosilguncha kelgan skanerlar tashlab ketiladi
+      if (currentCode !== null) return;
+      currentCode = code;
+
+      codeBox.textContent = code;
+      info.hidden = true;
+      form.hidden = true;
+      errorBox.textContent = "";
+      entry.classList.remove("notfound");
+      entry.hidden = false;
+
+      try {
+        const data = await post({ action: "lookup", bar_code: code });
+
+        if (data.ok) {
+          const p = data.product;
+          // name | brand    unit
+          const nameBrand = p.brand ? p.name + " | " + p.brand : p.name;
+          pname.textContent = nameBrand + (p.unit ? "    " + p.unit : "");
+          // Bir qator pastda: bazadagi mavjud miqdor
+          stock.textContent = "Bazada mavjud: " + p.amount + (p.unit ? " " + p.unit : "");
+          info.hidden = false;
+          form.hidden = false;
+          amountInput.value = "";
+
+          beep();
+          if (navigator.vibrate) navigator.vibrate(100);
+          amountInput.focus();
+        } else {
+          entry.classList.add("notfound");
+          errorBox.textContent = data.error || "Mahsulot topilmadi";
+        }
+      } catch (e) {
+        entry.classList.add("notfound");
+        errorBox.textContent = "Server bilan aloqa yo'q";
+      }
+    }
+
+    // Noto'g'ri o'qilgan yoki topilmagan kodni o'tkazib yuborish
+    skipBtn.addEventListener("click", closeEntry);
+
+    sendBtn.addEventListener("click", async () => {
+      const amount = amountInput.value.trim();
+      if (!amount || Number(amount) <= 0) {
+        errorBox.textContent = "Miqdorni kiriting";
+        return;
+      }
+
+      sendBtn.disabled = true;
+      skipBtn.disabled = true;
+      errorBox.textContent = "";
+      try {
+        const data = await post({ action: "save", bar_code: currentCode, amount: amount });
+
+        if (data.ok) {
+          closeEntry();   // saqlandi, skanerlash davom etadi
+        } else {
+          errorBox.textContent = data.error || "Xatolik yuz berdi";
+        }
+      } catch (e) {
+        errorBox.textContent = "Server bilan aloqa yo'q";
+      } finally {
+        sendBtn.disabled = false;
+        skipBtn.disabled = false;
+      }
+    });
+
+    // Sahifa ochilishi bilan skaner avtomatik ishga tushadi
+    new Html5Qrcode("reader").start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 280, height: 140 },
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.CODE_128,
+        ],
+      },
+      onScanSuccess
+    ).catch(err => {
+      errorBox.textContent = "Kamerani ochib bo'lmadi: " + err;
+      entry.classList.add("notfound");
+      entry.hidden = false;
+    });
+  </script>
+</body>
+</html>

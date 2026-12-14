@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Sotuv {{sale.id}}{% endblock %}
+{% block sales_history_active %}active{% endblock %}
+
+
+{% block content %}
+    <div class="col-md-12">
+        <h2>Sotuvlar tarixi</h2>
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <div class="d-flex justify-content-between">
+                  <form class="d-flex align-items-center" method="get">
+                    <label for="filter_date" style="margin-right: 10px;">
+                        Sana:
+                    </label>
+
+                    <input
+                        type="date"
+                        name="filter_date"
+                        id="filter_date"
+                        class="form-control"
+                        value="{{ filter_date }}"
+                    >
+
+                    <label for="client_filter" style="margin: 0 10px;margin-left: 30px;">
+                        Mijoz ID:
+                    </label>
+
+                    <input
+                        type="number"
+                        name="filter_client_id"
+                        id="client_filter"
+                        class="form-control"
+                        placeholder="Client ID"
+                        value="{{ filter_client_id|default:'' }}"
+                    >
+
+                    <button type="submit" class="btn btn-primary" style="margin-left: 10px;">
+                        Qo'llash
+                    </button>
+                </form>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px">№</th>
+                            <th scope="col" style="text-align: center;">Client</th>
+                            <th scope="col" style="text-align: center;">Sana</th>
+                            <th scope="col" style="text-align: center;">Umumiy summa</th>
+                            <th scope="col" style="text-align: center;">To'landi</th>
+                            <th scope="col" style="text-align: center;">Nasiya</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                      {% for sale in sales %}
+                        <tr>
+                            <th scope="row">{{forloop.counter}}</th>
+                            <td> {{sale.client.name}} | {{sale.client.shop_name|default:'NoShop'}} </td>
+                            <td> {{sale.created_at|date:'H:i, d.m.Y'}} </td>
+                            <td> {{sale.total_price}} so'm</td>
+                            <td> {{sale.paid_price}} so'm</td>
+                            <td> {{sale.debt_price}} so'm</td>
+                            <td>
+                                <a href="{% url 'sale-history-info' sale.id %}"><button type="submit" class="btn btn-warning">Batafsil</button></a>    
+                            </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                    
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}    
+
+

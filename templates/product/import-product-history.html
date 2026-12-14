@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Qabul qilish{% endblock %}
+{% block header_name %}Bazaga qabul qilingan mahsulotlar tarixi{% endblock %}
+{% block product_active %}active{% endblock %}
+
+{% block content %}
+  <!-- Content Wrapper. Contains page content -->
+   
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <div class="col-md-10">
+                <form class="d-flex align-items-center">
+                    <label for="product_filter" style="margin-right: 30px;">Filter:</label>
+                    <select name="filter_product_id" id="product_filter" class="form-control">
+                        <option value="all" {% if filter_product_id == 'all' or not filter_product_id %} selected {% endif %}>-----------</option>
+                        {% for product in filter_products %}
+                            <option value="{{ product.id }}" {% if filter_product_id == product.id %} selected {% endif %}>
+                                {{ product.name }} {% if product.brand %} ({{ product.brand }}) {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" style="margin-left: 10px;">Qo'llash</button>
+
+                </form>
+                </div> 
+            </div>
+
+            <div class="card-body">
+                <table class="table" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px">№</th>
+                            <th scope="col" style="width: 255px; text-align: center;">Nomi</th>
+                            <th scope="col" style="text-align: center;">Miqdori</th>
+                            <th scope="col" style="text-align: center;">Kelgan narxi</th>
+                            <th scope="col" style="text-align: center;">Vaqt</th>
+                            <th scope="col" style="text-align: center;">Qabul qiluvchi</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% for product in ImportProducts %}
+                        <tr>
+                            <th scope="row">{{forloop.counter}}</th>
+                            <td>{{product.product.name}} {% if product.product.brand %} ({{ product.product.brand }}) {% endif %}</td>
+                            <td>{{product.amount|floatformat:1}} {% if product.product.unit %} {{ product.product.unit.name }} {% endif %}</td>
+                            <td>{{product.buy_price|floatformat:2}} so'm</td>
+                            <td>{{product.created_at|date:'H:i, m.d.Y'}}</td>
+                            <td>
+                                {{ product.user.get_full_name|default:product.user.username}}
+                            </td>
+                            <td>
+                              <a href="{% url 'delete-import-product-history-confirm' product.id %}"><button type="submit" class="btn btn-danger" data-toggle="modal">O'chirish</button></a>
+                              <a href="{% url 'cancel-import-product' product.id %}"><button class="btn btn-danger">Bekor qilish</button></a>
+                            
+                            </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<!-- ./wrapper -->
+
+{% endblock %}
+

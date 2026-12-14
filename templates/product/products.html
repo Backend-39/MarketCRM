@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Mahsulotlar{% endblock %}
+{% block header_name %}Mahsulotlar{% endblock %}
+{% block product_active %}active{% endblock %}
+
+{% block content %}
+  <!-- Content Wrapper. Contains page content -->
+   
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                  <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#AddProduct" style="margin-right: 30px;">
+                    <i class="fa-solid fa-plus"></i>
+                    Maxsulot qo'shish
+                  </button>
+
+                  <a href="{% url 'import-product' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-arrow-down"></i>
+                    Maxsulot qabul qilish
+                  </a>
+                  
+                  <a href="{% url 'import-product-history' %}" class="btn btn-warning" style="margin-left: 30px;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Maxsulot qabul qilish tarixi
+                  </a>
+                
+            </div>
+
+            <div class="card-body">
+                <table class="table" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px">№</th>
+                            <th scope="col" style="width: 255px; text-align: center;">Nomi</th>
+                            <th scope="col" style="text-align: center;">Brendi</th>
+                            <th scope="col" style="text-align: center;">Narxi</th>
+                            <th scope="col" style="text-align: center;">Miqdori</th>
+                            <th scope="col" style="text-align: center;">Yangilangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% for product in products %}
+                        <tr>
+                            <th scope="row">{{forloop.counter}}</th>
+                            <td>{{product.name}}</td>
+                            <td>{{product.brand}}</td>
+                            <td>{{product.price|floatformat:2}} so'm</td>
+                            <td>{{product.amount|floatformat:1}} {{product.unit.name}}</td>
+                            <td>{{product.updated_at|date:'H:i, m.d.Y'}}</td>
+                            <td>
+                              <a href="{% url 'edit-product' product.id %}"><button type="submit" class="btn btn-warning" data-toggle="modal">Tahrirlash</button></a>
+                              <a href="{% url 'delete-product-confirm' product.id %}"><button type="submit" class="btn btn-danger" data-toggle="modal">O'chirish</button></a>
+                              <a href="{% url 'open-product-bar-code' product.id %}"><button type="submit" class="btn btn-danger" data-toggle="modal"><i class="fa-solid fa-barcode"></i></button></a>
+                              <a href="{% url 'save-product-bar-code' product.id %}"><button type="submit" class="btn btn-danger" data-toggle="modal"><i class="fa-solid fa-download"></i><i class="fa-solid fa-barcode"></i></button></a>
+                            
+        
+                            </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- The Modal -->
+    <div class="modal" id="AddProduct">
+      <div class="modal-dialog">
+        <div class="modal-content">
+    
+          <!-- Modal Header -->
+          <div class="modal-header bg-dark">
+            <h4 class="modal-title">Yangi mahsulot</h4>
+            <button type="button" class="close" data-dismiss="modal">&times;</button>
+          </div>
+    
+          <!-- Modal body -->
+          <form id="new-product-form" method="post" >
+            {% csrf_token %}
+            <div class="modal-body">
+              <label for="new-product-name">Nomi:</label>
+              <input type="text" name="pr_name" placeholder="Mahsulot nomi..." id="new-product-name" class="form-control" required>
+              <br>
+              <label for="new-product-brend">Brend:</label>
+              <input type="text" name="pr_brand" placeholder="Mahsulot brendi..." id="new-product-brend" class="form-control" required>
+              <br>
+              <label for="new-product-price">Narxi:</label>
+              <input type="text" name="pr_price" placeholder="Maxsulot narxi..." id="new-product-price" class="form-control" required>
+              <br>
+              <label for="pr_unit">Birligi:</label>
+              <select name="unit_id" id="pr_unit" required style="width: 100%;">
+                {% for unit in units %}
+                  <option value="{{unit.id}}">{{unit.name}}</option>
+                {% endfor %}
+              </select>
+              <br><br>
+              <!-- <br><br>
+              <label for="description">Izoh:</label>
+              <br>
+              <textarea name="pr_description" id="description" rows="3" style="width: 100%;"></textarea>
+              <br> -->
+            </div>
+    
+          <!-- Modal footer -->
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Qo`shish</button>
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Yopish</button>
+        </div>
+      </form>
+    
+        </div>
+      </div>
+    </div>
+<!-- ./wrapper -->
+{% endblock %}
+

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Sotuv {{sale.id}} | finished{% endblock %}
+{% block sales_history_active %}active{% endblock %}
+
+{% block header_name %}Sotuv tarixi{% endblock %}
+
+{% block content %}
+    <!-- Mijoz ma'lumotlari -->
+    <div class="col-md-12">
+        <form id="edit-product-form">
+            <label for="id">Sotuv ID:</label>
+            <input type="text" id="id"
+                class="form-control" readonly value="{{sale.id}}">
+            <br>
+            <label for="fio">Mijoz:</label>
+            <input type="text" id="fio"
+                class="form-control" readonly value="{{sale.client.name}} | {{sale.client.shop_name}}">
+            <br>
+            <label for="sale-date">Vaqt:</label>
+            <input type="text" id="sale-date" class="form-control" readonly value="{{sale.created_at|date:'H:i, d.m.Y'}}">
+        </form>
+    </div>
+
+    <br>
+    <!-- Mahsulotlar ro'yxati -->
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <h3 class="card-title">Sotilgan mahsulotlari</h3>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-hover" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px;">№</th>
+                            <th scope="col" style="width: 255px;">Product</th>
+                            <th scope="col">Brend</th>
+                            <th scope="col">Narxi</th>
+                            <th scope="col">Miqdor</th>
+                            <th scope="col">Summa</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in sale.sale_items.all %}
+                            <tr>
+                                <th scope="row">{{ forloop.counter }}</th>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.product.brand }}</td>
+                                <td>{{ item.product.price|intcomma }} so'm</td>
+                                <td>{{ item.amount }} {{ item.product.unit.name }}</td>
+                                <td>{{ item.total_price|intcomma }} so'm</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-muted">
+                                    Sotuvga mahsulot qo'shilmagan.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" style="text-align: right;">
+                                Umumiy summa:
+                            </th>
+                            <th style="text-align: center;">
+                                {{ sale.total_price|intcomma }} so'm
+                            </th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- To'lov formasi -->
+    <div class="col-md-12">
+        <h2>To'lov ma'lumotlari</h2>
+
+        <form>
+            <label for="tolandi">To'langan:</label>
+            <input
+                type="text"
+                id="tolandi"
+                class="form-control"
+                value="{{ sale.paid_price|intcomma }} so'm"
+                readonly
+            >
+            <br>
+
+            <label for="nasiya">Qolgan (nasiya):</label>
+            <input
+                type="text"
+                id="nasiya"
+                class="form-control"
+                value="{{ sale.debt_price|intcomma }} so'm"
+                readonly
+            >
+            <br>
+
+            <label for="izoh">Izoh:</label>
+            <textarea
+                name="description"
+                id="izoh"
+                class="form-control"
+                readonly
+            >{{ sale.description|default:'Izoh kiritilmagan' }}</textarea>
+            
+            <br>
+
+            <!-- Form footer -->
+            <div class="modal-footer">
+                <a href="{% url 'sales' %}"
+                   class="btn btn-danger">
+                    Sotuvlar tarixiga qaytish
+                </a>
+            </div>
+        </form>
+    </div>
+
+{% endblock %}

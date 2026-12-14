@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Mijoz|{{ client.name }}{% endblock %}
+{% block header_name %}Haqiqatdan ham quyidagi mijoz hisobini o'chirmoqchimisiz?{% endblock %}
+{% block client_active %}active{% endblock %}
+
+{% block content %}
+<div class="col-md-12">
+    <form action="#" id="edit-product-form">
+        <label for="fio">FIO:</label>
+        <input type="text" name="name" id="fio"
+            class="form-control" readonly value="{{client.name}}">
+        <br>
+        <label for="shop_name">Do'kon nomi:</label>
+        <input type="text" name="shop_name"
+            id="shop_name" class="form-control" readonly value="{{client.shop_name}}">
+        <br>
+        <label for="phone_number">Telefon:</label>
+        <input type="text" name="phone_number"
+            id="phone_number" class="form-control" readonly value="{{client.phone_number}}">
+        <br>
+        <label for="address">Manzil:</label>
+        <input type="text" name="address"
+            id="address" class="form-control" readonly value="{{client.address}}">
+        <br>
+
+        <label for="edit-product-unit">Ro'yhatdan o'tgan:</label>
+        <input type="text" name="unit" id="edit-product-unit" class="form-control" readonly value="{{client.created_at|date:'H:i, d.m.Y'}}">
+        <br>
+
+        <a href="{% url 'clients' %}">
+            <button type="button" class="btn btn-secondary">Bekor qilish</button>
+        </a>
+        <a href="{% url 'delete-client' client.id %}">
+            <button type="button" class="btn btn-danger">O'chirish</button>
+        </a>
+
+    </form>
+</div>
+{% endblock %}

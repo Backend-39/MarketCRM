@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Mijoz|{{ client.name }}{% endblock %}
+{% block header_name %}Mijoz ma'lumotlari{% endblock %}
+{% block client_active %}active{% endblock %}
+
+{% block content %}
+    <div class="col-md-12">
+        <form id="edit-product-form">
+            <label for="fio">User id:</label>
+            <input type="text" name="name" id="fio"
+                class="form-control" readonly value="{{client.user_id}}">
+            <br>
+            <label for="fio">FIO:</label>
+            <input type="text" name="name" id="fio"
+                class="form-control" readonly value="{{client.name}}">
+            <br>
+            <label for="shop_name">Do'kon nomi:</label>
+            <input type="text" name="shop_name"
+                id="shop_name" class="form-control" readonly value="{{client.shop_name}}">
+            <br>
+            <label for="phone_number">Telefon:</label>
+            <input type="text" name="phone_number"
+                id="phone_number" class="form-control" readonly value="{{client.phone_number}}">
+            <br>
+            <label for="address">Manzil:</label>
+            <input type="text" name="address"
+                id="address" class="form-control" readonly value="{{client.address}}">
+            <br>
+
+            <label for="edit-product-unit">Ro'yhatdan o'tgan:</label>
+            <input type="text" name="unit" id="edit-product-unit" class="form-control" readonly value="{{client.created_at|date:'H:i, d.m.Y'}}">
+            <br>
+            <label for="address">Qarzi:</label>
+            <input type="text" name="address"
+                id="address" class="form-control" readonly value="{{client.debt}} so'm">
+            <br>
+        </form>
+        <a href="{% url 'debt-remind-sms' client.id %}"
+            class="btn btn-primary btn-block">
+                Qarzdorlikni eslatuvchi SMS yuborish
+        </a>
+    </div>
+    <br>
+    <!-- /.content-header -->
+    
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <div class="d-flex justify-content-between">
+                    <h3>Sotuvlar tarixi</h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px">№</th>
+                            <th scope="col" style="text-align: center;">Sana</th>
+                            <th scope="col" style="text-align: center;">Umumiy summa</th>
+                            <th scope="col" style="text-align: center;">To'langan</th>
+                            <th scope="col" style="text-align: center;">Qarz</th>
+                            <th scope="col" style="text-align: center;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% for sale in sales %}
+                        <tr>
+                            <th scope="row">{{ forloop.counter }}</th>
+                            <td>{{ sale.created_at|date:'H.i, d.m.Y' }}</td>
+                            <td>{{ sale.total_price }} so'm</td>
+                            <td>{{ sale.paid_price }} so'm</td>
+                            <td>{{ sale.debt_price }} so'm</td>
+                            <td>
+                              <a href="{% url 'sale-history-info' sale.id %}"><button type="submit" class="btn btn-warning">Batafsil</button></a>
+                            </td>  
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-12">
+        <div class="card card-dark">
+            <div class="card-header border-0">
+                <div class="d-flex justify-content-between">
+                    <h3>Qarzlar tarixi</h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table" style="text-align: center;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 15px">№</th>
+                            <th scope="col" style="width: 255px; text-align: center;">Sana</th>
+                            <th scope="col" style="text-align: center;">Miqdor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% for debt in debts %}
+                        <tr>
+                            <th scope="row">{{ forloop.counter }}</th>
+                            <th>{{ debt.created_at|date:'H.i, d.m.Y' }}</th>
+                            <td 
+                                style="color: {% if debt.description == '+' %}red{% else %}green{% endif %};"
+                            >
+                            {{ debt.description }}
+                            {{ debt.amount|floatformat:2 }} so'm
+                            </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <br>
+        <a href="{% url 'delete-client-confirm' client.id %}"
+            class="btn btn-danger btn-block">
+            Mijoz akkountini o'chirish
+        </a>
+        <br>
+        <br>
+    </div>
+    
+{% endblock %}
